@@ -7,6 +7,8 @@ import Pagination from '../../components/ui/Pagination';
 import { SkeletonTable } from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import { usePagination } from '../../hooks/usePagination';
+import { useNames } from '../../hooks/useNames';
+import EntityName from '../../components/ui/EntityName';
 
 const CATEGORY_LABELS = {
   general: 'General',
@@ -57,6 +59,7 @@ export default function FeedbackPage() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 1;
+  const names = useNames(items.map((x) => x.customer_id));
 
   return (
     <div>
@@ -98,7 +101,7 @@ export default function FeedbackPage() {
             <tbody>
               {items.map((f) => (
                 <tr key={f.id}>
-                  <td><code style={{ fontSize: 11 }}>{f.customer_id?.slice(0, 8)}</code></td>
+                  <td><EntityName id={f.customer_id} names={names} /></td>
                   <td><Stars rating={f.rating} /></td>
                   <td>{CATEGORY_LABELS[f.category] ?? f.category}</td>
                   <td style={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

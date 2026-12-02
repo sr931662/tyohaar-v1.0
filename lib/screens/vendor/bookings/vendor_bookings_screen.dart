@@ -8,6 +8,7 @@ import '../../../data/models.dart';
 import '../../../data/services/booking_service.dart';
 import '../../../widgets/state_screens.dart';
 import 'vendor_booking_detail_screen.dart';
+import '../../../utils/booking_time.dart';
 
 List<(String, String)> _statusOptions(BuildContext context) {
   final l10n = AppLocalizations.of(context)!;
@@ -185,7 +186,12 @@ class _VendorBookingsScreenState extends State<VendorBookingsScreen> {
                   if (b.celebrationTitle?.isNotEmpty ?? false)
                     Text(b.packageName ?? AppLocalizations.of(context)!.vendorBookingsPackageFallback, style: TyType.sans(12.5, color: ty.ink2)),
                   const SizedBox(height: 4),
-                  Text('${b.scheduledDate.day}/${b.scheduledDate.month}/${b.scheduledDate.year} · ₹${b.totalAmount.toStringAsFixed(0)}',
+                  Text(
+                      [
+                        '${b.scheduledDate.day}/${b.scheduledDate.month}/${b.scheduledDate.year}',
+                        if (formatBookingTime(b.scheduledStartTime) case final time?) time,
+                        '₹${b.totalAmount.toStringAsFixed(0)}',
+                      ].join(' · '),
                       style: TyType.sans(12.5, color: ty.ink2)),
                 ],
               ),

@@ -31,7 +31,7 @@ class BookingPaymentRequiredError(BusinessRuleError):
 
 class BookingCutoffError(BusinessRuleError):
     default_message = (
-        "Bookings must be made at least 24 hours before the scheduled event."
+        "Bookings can be made for tomorrow or a later date."
     )
 
 

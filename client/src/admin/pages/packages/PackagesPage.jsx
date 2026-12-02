@@ -11,6 +11,8 @@ import EmptyState from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/Modal';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePagination } from '../../hooks/usePagination';
+import { useNames } from '../../hooks/useNames';
+import EntityName from '../../components/ui/EntityName';
 
 const VERB_LABELS = {
   publish: { past: 'published', ing: 'publish' },
@@ -79,6 +81,7 @@ export default function PackagesPage() {
   });
 
   const items = data?.items ?? [];
+  const names = useNames(items.flatMap((p) => [p.category_id, p.vendor_id]));
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 1;
 
@@ -190,11 +193,9 @@ export default function PackagesPage() {
                   <td><input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggleItem(p.id)} /></td>
                   <td>
                     <div className="admin-user-name">{p.name}</div>
-                    {/* PackageResponse sends category_id (UUID) — no nested category object */}
-                    <div className="admin-user-email">{p.category_id ? <code style={{ fontSize: 11 }}>{p.category_id.slice(0, 8)}</code> : '—'}</div>
+                    <div className="admin-user-email"><EntityName id={p.category_id} names={names} contact={false} /></div>
                   </td>
-                  {/* PackageResponse sends vendor_id (UUID) — no nested vendor object */}
-                  <td>{p.vendor_id ? <code style={{ fontSize: 11 }}>{p.vendor_id.slice(0, 8)}</code> : '—'}</td>
+                  <td><EntityName id={p.vendor_id} names={names} contact={false} /></td>
                   {/* was: p.price ?? p.base_price — backend sends base_price only */}
                   <td>{formatCurrency(p.base_price)}</td>
                   <td><StatusBadge status={p.status} /></td>

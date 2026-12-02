@@ -15,6 +15,7 @@ from app.core.pagination import CursorPaginationParams, get_cursor_pagination
 from app.core.permissions import AdminDep, SuperAdminDep
 from app.core.responses import CursorMeta, CursorPaginatedResponse, SuccessResponse
 from app.schemas.base import CursorPage
+from app.schemas.admin.lookup import NameEntry, NameLookupRequest
 from app.schemas.admin.create import (
     AdminCreate,
     AdminLoginCreate,
@@ -253,6 +254,17 @@ async def get_admin_permissions(
 ) -> SuccessResponse[list[AdminPermissionResponse]]:
     permissions = await service.get_admin_permissions(admin_id=admin_id)
     return SuccessResponse(data=permissions, message="Permissions retrieved.")
+
+
+# ── Name lookup ───────────────────────────────────────────────────────────────
+
+async def lookup_names(
+    body: NameLookupRequest,
+    _: AdminDep,
+    service: AdminServiceDep,
+) -> SuccessResponse[dict[str, NameEntry]]:
+    result = await service.lookup_names(body.ids)
+    return SuccessResponse(data=result, message="Names retrieved.")
 
 
 # ── Audit logs ────────────────────────────────────────────────────────────────

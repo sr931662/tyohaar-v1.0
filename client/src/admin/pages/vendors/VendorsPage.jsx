@@ -12,6 +12,8 @@ import { ConfirmDialog } from '../../components/ui/Modal';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePagination } from '../../hooks/usePagination';
 import { reportBulkResult } from '../../utils/bulkToast';
+import { useNames } from '../../hooks/useNames';
+import EntityName from '../../components/ui/EntityName';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All Statuses' },
@@ -81,6 +83,7 @@ export default function VendorsPage() {
   });
 
   const items = data?.items ?? [];
+  const names = useNames(items.map((v) => v.user_id));
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 1;
 
@@ -193,8 +196,7 @@ export default function VendorsPage() {
                       </div>
                       <div>
                         <div className="admin-user-name">{v.business_name ?? v.name}</div>
-                        {/* VendorResponse has no email field; show user_id as reference */}
-                        <div className="admin-user-email">{v.user_id ? <code style={{ fontSize: 11 }}>{v.user_id.slice(0, 8)}</code> : '—'}</div>
+                        <div className="admin-user-email"><EntityName id={v.user_id} names={names} /></div>
                       </div>
                     </div>
                   </td>

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from uuid import UUID
 
 from app.models.bookings.booking import Booking
 from app.repositories.unit_of_work import UnitOfWork
 from app.services.bookings.constants import (
-    BOOKING_CUTOFF_HOURS,
+    BOOKING_MIN_DAYS_AHEAD,
     CANCELLATION_WINDOW_HOURS,
     RESCHEDULE_WINDOW_HOURS,
 )
@@ -21,6 +21,9 @@ from app.services.bookings.exceptions import (
 )
 from app.services.bookings.helpers import validate_status_transition
 from app.services.packages.exceptions import PackageNotFoundError
+
+# India has no daylight saving, so a fixed offset is exact.
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 async def validate_booking_exists(
@@ -81,16 +84,14 @@ def validate_reschedule_window(booking: Booking) -> None:
         raise BookingRescheduleWindowError()
 
 
-def validate_booking_cutoff(event_date: datetime) -> None:
+def validate_booking_cutoff(event_date: date) -> None:
     """
-    Raise BookingCutoffError if event_date is less than BOOKING_CUTOFF_HOURS from now.
-    event_date should be a timezone-aware datetime representing the scheduled event start.
+    Raise BookingCutoffError unless event_date is tomorrow or later, by the
+    Indian calendar. Any start time on that day is accepted, so an urgent
+    next-day event can be booked.
     """
-    from datetime import timedelta
-    now = datetime.now(tz=timezone.utc)
-    if event_date.tzinfo is None:
-        event_date = event_date.replace(tzinfo=timezone.utc)
-    if now > event_date - timedelta(hours=BOOKING_CUTOFF_HOURS):
+    today = datetime.now(tz=IST).date()
+    if event_date < today + timedelta(days=BOOKING_MIN_DAYS_AHEAD):
         raise BookingCutoffError()
 
 

@@ -6,6 +6,8 @@ import { supportApi } from '../../api';
 import { formatDateTime } from '../../utils/format';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { SkeletonCard } from '../../components/ui/Skeleton';
+import { useNames } from '../../hooks/useNames';
+import EntityName from '../../components/ui/EntityName';
 
 export default function SupportDetailPage() {
   const { id } = useParams();
@@ -38,6 +40,8 @@ export default function SupportDetailPage() {
     },
     onError: () => toast.error('Failed to send'),
   });
+
+  const names = useNames([ticket?.customer_id, ticket?.assigned_agent_id, ticket?.booking_id]);
 
   if (isLoading) return <SkeletonCard />;
   if (!ticket) return <div className="admin-card" style={{ padding: 24 }}>Ticket not found.</div>;
@@ -129,8 +133,11 @@ export default function SupportDetailPage() {
           <div className="admin-card">
             <div className="admin-card-header"><div className="admin-card-title">Customer</div></div>
             <div className="admin-card-body">
-              <div className="detail-row"><span className="detail-label">Customer ID</span><code style={{ fontSize: 11 }}>{ticket.customer_id}</code></div>
-              {ticket.assigned_agent_id && <div className="detail-row"><span className="detail-label">Assigned To</span><code style={{ fontSize: 11 }}>{ticket.assigned_agent_id?.slice(0, 8)}</code></div>}
+              <div className="detail-row"><span className="detail-label">Name</span><span>{names[ticket.customer_id]?.label ?? ticket.customer_id?.slice(0, 8)}</span></div>
+              <div className="detail-row"><span className="detail-label">Phone</span><span>{names[ticket.customer_id]?.phone ?? '—'}</span></div>
+              <div className="detail-row"><span className="detail-label">Email</span><span>{names[ticket.customer_id]?.email ?? '—'}</span></div>
+              {ticket.booking_id && <div className="detail-row"><span className="detail-label">Booking</span><span>{names[ticket.booking_id]?.label ?? ticket.booking_id.slice(0, 8)}</span></div>}
+              {ticket.assigned_agent_id && <div className="detail-row"><span className="detail-label">Assigned To</span><span>{names[ticket.assigned_agent_id]?.label ?? ticket.assigned_agent_id.slice(0, 8)}</span></div>}
             </div>
           </div>
 

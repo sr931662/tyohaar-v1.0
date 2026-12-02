@@ -34,6 +34,7 @@ from app.schemas.admin import (
     AuditLogFilters,
     AuditLogResponse,
 )
+from app.schemas.admin.lookup import NameEntry
 from app.schemas.base import CursorPage
 from app.services.admin.constants import (
     ADMIN_LOCKOUT_DURATION_MINUTES,
@@ -66,6 +67,7 @@ from app.services.admin.validators import (
     validate_permission_exists,
     validate_role_exists,
 )
+from app.services.admin.lookup import lookup_names
 from app.services.base import BaseService
 
 logger = logging.getLogger(__name__)
@@ -584,6 +586,11 @@ class AdminService(BaseService):
                 entity_id,
                 exc,
             )
+
+    async def lookup_names(self, ids: list[UUID]) -> dict[str, NameEntry]:
+        """Display names for a mixed list of user/vendor/package/booking IDs."""
+        async with self._uow() as uow:
+            return await lookup_names(uow.session, ids)
 
     async def list_audit_logs(
         self,

@@ -183,6 +183,36 @@ void main() {
     expect(find.text('Birthday Luxe'), findsOneWidget);
   });
 
+  testWidgets('tomorrow can be picked and the chosen time is sent with the booking', (tester) async {
+    await start(tester);
+    await tapText(tester, 'Continue'); // → details
+
+    // The calendar opens from tomorrow, not 15 days out.
+    await tester.tap(find.byIcon(Icons.event).first);
+    await tester.pumpAndSettle();
+    final calendar = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker));
+    final now = DateTime.now();
+    expect(calendar.firstDate, DateTime(now.year, now.month, now.day + 1));
+    await tapText(tester, 'Cancel');
+
+    // The time field opens a picker and keeps what was chosen.
+    await tapText(tester, '6:30 PM');
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(TimePickerDialog), matching: find.byType(TextField));
+    await tester.enterText(fields.at(0), '9');
+    await tester.enterText(fields.at(1), '15');
+    await tapText(tester, 'OK');
+    expect(find.text('9:15 PM'), findsOneWidget);
+
+    await tapText(tester, 'Continue'); // → summary
+    expect(find.textContaining('9:15 PM'), findsWidgets);
+
+    await tapText(tester, 'Proceed To Payment');
+    expect(api.bookingBody!['scheduled_start_time'], '21:15:00');
+  });
+
   testWidgets('a large amount reads with Indian digit grouping and keeps its paise', (tester) async {
     api.serverTotal = 201098.5;
     await start(tester);

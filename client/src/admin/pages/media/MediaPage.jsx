@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../components/ui/Modal';
 import BulkActionBar from '../../components/ui/BulkActionBar';
 import { useRowSelection } from '../../hooks/useRowSelection';
 import { reportBulkResult } from '../../utils/bulkToast';
+import { useNames } from '../../hooks/useNames';
 
 export default function MediaPage() {
   const qc = useQueryClient();
@@ -37,6 +38,7 @@ export default function MediaPage() {
   });
 
   const items = data?.pages.flatMap((p) => p?.items ?? []) ?? [];
+  const names = useNames(items.flatMap((m) => [m.entity_id, m.owner_id]));
 
   const { selected, toggleItem, toggleAll, clear, isAllSelected } = useRowSelection(items);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
@@ -118,12 +120,12 @@ export default function MediaPage() {
                       {img.entity_type?.replace(/_/g, ' ') ?? '—'}
                     </div>
                     {img.entity_id && (
-                      <div className="text-sm text-tertiary">{img.entity_id.slice(0, 8)}…</div>
+                      <div className="text-sm text-tertiary">{names[img.entity_id]?.label ?? `${img.entity_id.slice(0, 8)}…`}</div>
                     )}
                   </td>
                   <td>
                     <div className="text-sm text-secondary">
-                      {img.owner_id ? img.owner_id.slice(0, 8) + '…' : '—'}
+                      {img.owner_id ? names[img.owner_id]?.label ?? `${img.owner_id.slice(0, 8)}…` : '—'}
                     </div>
                     <div className="text-sm text-tertiary" style={{ textTransform: 'capitalize' }}>
                       {img.owner_type ?? ''}

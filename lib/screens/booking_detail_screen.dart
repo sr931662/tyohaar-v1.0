@@ -17,6 +17,7 @@ import '../widgets/common.dart';
 import '../widgets/line_kind_badge.dart';
 import '../widgets/state_screens.dart';
 import '../widgets/ty_button.dart';
+import '../utils/booking_time.dart';
 
 /// Everything about one booking in one place — what was booked (every line
 /// labelled rental / keep / service), the balloon colours and finish, the
@@ -153,6 +154,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           const SizedBox(height: 14),
           _card(ty, [
             _row(ty, Icons.event_rounded, DateFormat('EEEE, d MMMM yyyy').format(date)),
+              if (formatBookingTime(b['scheduled_start_time'] as String?) case final time?)
+                _row(ty, Icons.access_time_rounded, time),
             if (b['celebration_title'] != null)
               _row(ty, Icons.celebration_outlined, b['celebration_title'] as String),
             _row(ty, Icons.flag_outlined,

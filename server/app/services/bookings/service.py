@@ -87,11 +87,6 @@ class BookingService(BaseService):
 
     # ── Internal helpers ──────────────────────────────────────────────────────
 
-    def _scheduled_event_dt(self, data: BookingCreate) -> datetime:
-        t = data.scheduled_start_time or time(0, 0, 0)
-        d = data.scheduled_date
-        return datetime(d.year, d.month, d.day, t.hour, t.minute, t.second, tzinfo=timezone.utc)
-
     async def _resolve_vendor_actor_user_id(self, uow, vendor_id: UUID) -> UUID:
         """
         Booking history/status tables attribute actors via users.id, while
@@ -153,8 +148,7 @@ class BookingService(BaseService):
         customer_id: UUID,
         data: BookingCreate,
     ) -> BookingResponse:
-        event_dt = self._scheduled_event_dt(data)
-        validate_booking_cutoff(event_dt)
+        validate_booking_cutoff(data.scheduled_date)
 
         async with self._uow() as uow:
             # A booking needs a contact we know reaches the customer: a
@@ -356,6 +350,7 @@ class BookingService(BaseService):
                     "occasion_id": occasion_id,
                     "title": data.celebration_title or f"{package.name} booking",
                     "celebration_date": data.scheduled_date,
+                    "start_time": data.scheduled_start_time,
                     "venue_address": data.venue_address,
                     # theme_id takes precedence — the Flutter client only ever sends
                     # one of the two, but guard against both being set anyway.

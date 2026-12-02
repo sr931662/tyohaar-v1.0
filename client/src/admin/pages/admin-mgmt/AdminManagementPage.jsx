@@ -12,6 +12,7 @@ import { usePagination } from '../../hooks/usePagination';
 import { useRowSelection } from '../../hooks/useRowSelection';
 import { reportBulkResult } from '../../utils/bulkToast';
 import { useAdminAuth } from '../../context/AuthContext';
+import { useNames } from '../../hooks/useNames';
 
 function AdminsTab() {
   const qc = useQueryClient();
@@ -238,6 +239,7 @@ function AuditLogsTab() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 1;
+  const names = useNames(items.map((log) => log.resource_id));
 
   return (
     isLoading ? <SkeletonTable rows={10} cols={5} /> : (
@@ -251,7 +253,7 @@ function AuditLogsTab() {
               <tr key={log.id}>
                 <td>{log.admin?.email ?? log.admin_email ?? '—'}</td>
                 <td><code style={{ fontSize: 11 }}>{log.action}</code></td>
-                <td style={{ fontSize: 12 }}>{log.resource_type}{log.resource_id ? ` #${log.resource_id.slice(0, 8)}` : ''}</td>
+                <td style={{ fontSize: 12 }}>{log.resource_type}{log.resource_id ? ` · ${names[log.resource_id]?.label ?? `#${log.resource_id.slice(0, 8)}`}` : ''}</td>
                 <td style={{ fontSize: 12 }}>{log.ip_address ?? '—'}</td>
                 <td>{formatDateTime(log.created_at)}</td>
               </tr>

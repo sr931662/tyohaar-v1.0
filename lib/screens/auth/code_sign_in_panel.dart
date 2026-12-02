@@ -212,7 +212,7 @@ class _CodeSignInPanelState extends State<CodeSignInPanel> {
                   onTapOutside: (_) => FocusScope.of(context).unfocus(),
                   onChanged: (_) => _error.isEmpty ? null : setState(() => _error = ''),
                   style: TyType.sans(resp.sp(16), color: ty.ink, weight: FontWeight.w600),
-                  decoration: _decoration(context, l10n.codeSignInEmailHint, Icons.alternate_email_rounded),
+                  decoration: _decoration(context, l10n.codeSignInEmailHint, Icons.mail_outline_rounded),
                 ),
         ),
         SizedBox(height: resp.h(6)),

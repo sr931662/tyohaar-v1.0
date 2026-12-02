@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-BOOKING_CUTOFF_HOURS = 24
+BOOKING_MIN_DAYS_AHEAD = 1
 CANCELLATION_WINDOW_HOURS = 48
 RESCHEDULE_WINDOW_HOURS = 48
 MAX_BOOKING_ITEMS = 10

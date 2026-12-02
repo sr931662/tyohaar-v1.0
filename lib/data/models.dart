@@ -818,6 +818,8 @@ class Booking {
   final double amountPaid;
   final double amountDue;
   final DateTime scheduledDate;
+  // "HH:mm:ss", null for bookings made before the time could be chosen.
+  final String? scheduledStartTime;
   final String? packageId;
   final String? packageName;
   final String? packageCoverUrl;
@@ -852,6 +854,7 @@ class Booking {
     required this.amountPaid,
     required this.amountDue,
     required this.scheduledDate,
+    this.scheduledStartTime,
     this.packageId,
     this.packageName,
     this.packageCoverUrl,
@@ -880,6 +883,7 @@ class Booking {
       amountPaid: asDouble(json['amount_paid']),
       amountDue: asDouble(json['amount_due']),
       scheduledDate: asDateTime(json['scheduled_date']),
+      scheduledStartTime: json['scheduled_start_time'] as String?,
       packageId: json['package_id'] as String?,
       packageName: json['package_name'] as String?,
       packageCoverUrl: asUrl(json['package_cover_url']),

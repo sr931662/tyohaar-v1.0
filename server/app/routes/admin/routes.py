@@ -8,6 +8,7 @@ from fastapi import APIRouter, status
 
 from app.controllers.admin import controller as ctrl
 from app.core.responses import CursorPaginatedResponse, SuccessResponse
+from app.schemas.admin.lookup import NameEntry
 from app.schemas.admin.response import (
     AdminAuditLogResponse,
     AdminPermissionResponse,
@@ -178,6 +179,17 @@ router.add_api_route(
     summary="Get Audit Logs for Entity (Admin)",
     description="Return paginated audit logs for a specific entity. Pass `entity_type` as a query parameter. Admin access required.",
     operation_id="admin_get_audit_logs_for_entity",
+)
+
+router.add_api_route(
+    "/lookup",
+    ctrl.lookup_names,
+    methods=["POST"],
+    response_model=SuccessResponse[dict[str, NameEntry]],
+    status_code=status.HTTP_200_OK,
+    summary="Look Up Names (Admin)",
+    description="Turn user, vendor, package, category and booking IDs into display names. Admin access required.",
+    operation_id="admin_lookup_names",
 )
 
 router.add_api_route(

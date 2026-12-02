@@ -10,6 +10,8 @@ import { SkeletonTable } from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePagination } from '../../hooks/usePagination';
+import { useNames } from '../../hooks/useNames';
+import EntityName from '../../components/ui/EntityName';
 
 export default function SupportPage() {
   const navigate = useNavigate();
@@ -26,6 +28,7 @@ export default function SupportPage() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 1;
+  const names = useNames(items.map((t) => t.customer_id));
 
   return (
     <div>
@@ -56,14 +59,14 @@ export default function SupportPage() {
         <div className="admin-table-wrapper">
           <table className="admin-table">
             <thead>
-              <tr><th>Ticket</th><th>Subject</th><th>User</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+              <tr><th>Ticket</th><th>Subject</th><th>Customer</th><th>Status</th><th>Created</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {items.map((t) => (
                 <tr key={t.id}>
                   <td><code style={{ fontSize: 11 }}>#{t.ticket_number ?? t.id?.slice(0, 8)}</code></td>
                   <td style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.subject}</td>
-                  <td><code style={{ fontSize: 11 }}>{t.customer_id?.slice(0, 8)}</code></td>
+                  <td><EntityName id={t.customer_id} names={names} /></td>
                   <td><StatusBadge status={t.ticket_status} /></td>
                   <td>{formatDateTime(t.created_at)}</td>
                   <td>

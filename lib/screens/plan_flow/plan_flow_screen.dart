@@ -187,6 +187,14 @@ class _PlanFlowScreenState extends State<PlanFlowScreen> {
   static const int _maxCustomColours = 4;
   Address? _address;
   DateTime _eventDate = DateTime.now().add(const Duration(days: 30));
+  TimeOfDay _eventTime = const TimeOfDay(hour: 18, minute: 30);
+
+  String get _eventTimeLabel =>
+      DateFormat('h:mm a').format(DateTime(2000, 1, 1, _eventTime.hour, _eventTime.minute));
+
+  /// HH:mm:ss, the shape the API stores.
+  String get _eventTimeValue =>
+      '${_eventTime.hour.toString().padLeft(2, '0')}:${_eventTime.minute.toString().padLeft(2, '0')}:00';
 
   List<PackageItem> _packageItems = [];
   bool _loadingItems = false;
@@ -761,6 +769,7 @@ class _PlanFlowScreenState extends State<PlanFlowScreen> {
         'package_id': _pkg?.id,
         'occasion_id': _occasion?.id,
         'scheduled_date': _eventDate.toIso8601String().split('T').first,
+        'scheduled_start_time': _eventTimeValue,
         'venue_address': _address?.fullAddress,
         'celebration_title': _occasion != null ? '${_occasion!.name} Celebration' : 'My Celebration',
         'address_id': _address?.id,
@@ -807,7 +816,7 @@ class _PlanFlowScreenState extends State<PlanFlowScreen> {
             bookingId: booking.id,
             amount: booking.totalAmount,
             packageName: _pkg?.name ?? AppLocalizations.of(context)!.planFlowDefaultPackageName,
-            scheduledDate: DateFormat('d MMMM yyyy').format(_eventDate),
+            scheduledDate: '${DateFormat('d MMMM yyyy').format(_eventDate)}, $_eventTimeLabel',
             celebrationId: booking.celebrationId,
           ),
         ),
@@ -963,7 +972,10 @@ class _PlanFlowScreenState extends State<PlanFlowScreen> {
 
   Widget _deliveryStep(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final minDate = DateTime.now().add(const Duration(days: 15));
+    // Tomorrow is the earliest bookable day (urgent events); the server
+    // enforces the same rule.
+    final now = DateTime.now();
+    final minDate = DateTime(now.year, now.month, now.day + 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -980,7 +992,11 @@ class _PlanFlowScreenState extends State<PlanFlowScreen> {
                   if (d != null) setState(() => _eventDate = d);
                 }))),
             SizedBox(width: context.resp.w(12)),
-            Expanded(child: _field(context, l10n.planFlowTimeLabel, _staticInput(context, null, l10n.planFlowDefaultEventTime))),
+            Expanded(child: _field(context, l10n.planFlowTimeLabel,
+                _staticInput(context, Icons.access_time, _eventTimeLabel, onTap: () async {
+                  final t = await showTimePicker(context: context, initialTime: _eventTime);
+                  if (t != null && mounted) setState(() => _eventTime = t);
+                }))),
           ],
         ),
         _field(context, l10n.planFlowWhereLabel, _addressPicker(context)),
@@ -2207,7 +2223,7 @@ class _PlanFlowScreenState extends State<PlanFlowScreen> {
             }),
           ].join(', '), onEdit: () => _jumpTo(itemsIdx)),
         _summaryCard(context, l10n.planFlowSummaryDateTimeLabel,
-            l10n.planFlowDateTimeSummaryValue(DateFormat('d MMMM yyyy').format(_eventDate), l10n.planFlowDefaultEventTime),
+            l10n.planFlowDateTimeSummaryValue(DateFormat('d MMMM yyyy').format(_eventDate), _eventTimeLabel),
             onEdit: () => _jumpTo(deliveryIdx)),
         const SizedBox(height: 16),
         _sectionHeader(l10n.planFlowAddressSectionHeader),

@@ -7,6 +7,7 @@ import { formatDate, formatCurrency, initials, timeAgo } from '../../utils/forma
 import StatusBadge from '../../components/ui/StatusBadge';
 import Modal from '../../components/ui/Modal';
 import { SkeletonCard } from '../../components/ui/Skeleton';
+import { useNames } from '../../hooks/useNames';
 
 function Section({ title, children }) {
   return (
@@ -61,6 +62,8 @@ export default function VendorDetailPage() {
     },
     onError: () => toast.error('Verification action failed'),
   });
+
+  const names = useNames((crm?.recent_bookings ?? []).map((b) => b.id));
 
   if (isLoading) return (
     <div>
@@ -281,7 +284,7 @@ export default function VendorDetailPage() {
             <tbody>
               {recentBookings.map((b) => (
                 <tr key={b.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/admin/bookings/${b.id}`)}>
-                  <td><code style={{ fontSize: 11 }}>{b.id?.slice(0, 8)}</code></td>
+                  <td><code style={{ fontSize: 11 }}>{names[b.id]?.label ?? b.id?.slice(0, 8)}</code></td>
                   <td><StatusBadge status={b.status?.toLowerCase()} /></td>
                   <td>{formatCurrency(b.amount)}</td>
                   <td>{formatDate(b.date)}</td>

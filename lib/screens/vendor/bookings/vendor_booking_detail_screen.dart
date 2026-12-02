@@ -8,6 +8,7 @@ import '../../../theme/typography.dart';
 import '../../../data/models.dart';
 import '../../../data/services/booking_service.dart';
 import '../../../widgets/state_screens.dart';
+import '../../../utils/booking_time.dart';
 
 class VendorBookingDetailScreen extends StatefulWidget {
   final String bookingId;
@@ -201,7 +202,10 @@ class _VendorBookingDetailScreenState extends State<VendorBookingDetailScreen> w
           _row(ty, l10n.vendorBookingDetailCustomizationThemeLabel, l10n.vendorBookingDetailCustomThemeValueLabel),
         _row(ty, l10n.vendorBookingDetailStatusLabel, b.status.replaceAll('_', ' ')),
         _row(ty, l10n.vendorBookingDetailPaymentLabel, b.paymentStatus.replaceAll('_', ' ')),
-        _row(ty, l10n.vendorBookingDetailScheduledLabel, '${b.scheduledDate.day}/${b.scheduledDate.month}/${b.scheduledDate.year}'),
+        _row(ty, l10n.vendorBookingDetailScheduledLabel, [
+          '${b.scheduledDate.day}/${b.scheduledDate.month}/${b.scheduledDate.year}',
+          if (formatBookingTime(b.scheduledStartTime) case final time?) time,
+        ].join(', ')),
         _row(ty, l10n.vendorBookingDetailTotalLabel, '₹${b.totalAmount.toStringAsFixed(0)}'),
         _row(ty, l10n.vendorBookingDetailPaidLabel, '₹${b.amountPaid.toStringAsFixed(0)}'),
         _row(ty, l10n.vendorBookingDetailDueLabel, '₹${b.amountDue.toStringAsFixed(0)}'),

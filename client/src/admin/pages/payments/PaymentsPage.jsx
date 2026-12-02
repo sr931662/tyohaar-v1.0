@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { paymentsApi } from '../../api';
 import { formatCurrency, formatDateTime } from '../../utils/format';
@@ -11,6 +11,8 @@ import EmptyState from '../../components/ui/EmptyState';
 import Modal from '../../components/ui/Modal';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePagination } from '../../hooks/usePagination';
+import { useNames } from '../../hooks/useNames';
+import EntityName from '../../components/ui/EntityName';
 
 function CouponSection() {
   const qc = useQueryClient();
@@ -109,8 +111,40 @@ function CouponSection() {
   );
 }
 
+function PaymentDetail({ payment: p, names }) {
+  const row = (label, value) => (
+    <div className="admin-detail-row">
+      <div className="admin-detail-label">{label}</div>
+      <div className="admin-detail-value">{value ?? '—'}</div>
+    </div>
+  );
+  const booking = names[p.booking_id];
+  return (
+    <div>
+      {row('Payment Number', p.payment_number)}
+      {row('Customer', <EntityName id={p.payer_id} names={names} />)}
+      {row('Booking', p.booking_id && (
+        <Link to={`/admin/bookings/${p.booking_id}`}>{booking?.label ?? p.booking_id.slice(0, 8)}</Link>
+      ))}
+      {row('Status', <StatusBadge status={p.payment_status} />)}
+      {row('Subtotal', formatCurrency(p.subtotal))}
+      {row('Discount', formatCurrency(p.discount_amount))}
+      {row('Tax', formatCurrency(p.tax_amount))}
+      {row('Platform Fee', formatCurrency(p.platform_fee))}
+      {row('Final Amount', <strong>{formatCurrency(p.final_amount)}</strong>)}
+      {row('Method', p.payment_method)}
+      {row('Gateway', p.gateway)}
+      {row('Gateway Order ID', p.gateway_order_id)}
+      {row('Gateway Payment ID', p.gateway_payment_id)}
+      {row('Created', formatDateTime(p.created_at))}
+      {row('Captured', p.captured_at && formatDateTime(p.captured_at))}
+      {row('Failed', p.failed_at && formatDateTime(p.failed_at))}
+    </div>
+  );
+}
+
 export default function PaymentsPage() {
-  const navigate = useNavigate();
+  const [viewing, setViewing] = useState(null);
   const { page, perPage, setPage, reset } = usePagination();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -126,6 +160,7 @@ export default function PaymentsPage() {
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const pages = data?.pages ?? 1;
+  const names = useNames(items.flatMap((p) => [p.payer_id, p.booking_id]));
 
   return (
     <div>
@@ -160,20 +195,20 @@ export default function PaymentsPage() {
             </select>
           </div>
 
-          {isLoading ? <SkeletonTable rows={10} cols={6} /> : !items.length ? (
+          {isLoading ? <SkeletonTable rows={10} cols={8} /> : !items.length ? (
             <EmptyState title="No payments found" />
           ) : (
             <div className="admin-table-wrapper">
               <table className="admin-table">
                 <thead>
-                  <tr><th>Payment ID</th><th>Customer</th><th>Amount</th><th>Gateway</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+                  <tr><th>Payment</th><th>Customer</th><th>Booking</th><th>Amount</th><th>Gateway</th><th>Status</th><th>Date</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                   {items.map((p) => (
                     <tr key={p.id}>
-                      <td><code style={{ fontSize: 11 }}>{p.id?.slice(0, 8)}</code></td>
-                      {/* was: p.user?.name — PaymentResponse sends payer_id (UUID) only */}
-                      <td><code style={{ fontSize: 11 }}>{p.payer_id?.slice(0, 8) ?? '—'}</code></td>
+                      <td><code style={{ fontSize: 11 }}>{p.payment_number ?? p.id?.slice(0, 8)}</code></td>
+                      <td><EntityName id={p.payer_id} names={names} /></td>
+                      <td><EntityName id={p.booking_id} names={names} /></td>
                       {/* was: p.amount — backend sends final_amount */}
                       <td><strong>{formatCurrency(p.final_amount)}</strong></td>
                       <td>{p.gateway ?? '—'}</td>
@@ -181,7 +216,7 @@ export default function PaymentsPage() {
                       <td><StatusBadge status={p.payment_status} /></td>
                       <td>{formatDateTime(p.created_at)}</td>
                       <td>
-                        <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/admin/payments/${p.id}`)}>View</button>
+                        <button className="btn btn-secondary btn-sm" onClick={() => setViewing(p)}>View</button>
                       </td>
                     </tr>
                   ))}
@@ -194,6 +229,10 @@ export default function PaymentsPage() {
       )}
 
       {activeTab === 'coupons' && <CouponSection />}
+
+      <Modal open={!!viewing} onClose={() => setViewing(null)} title="Payment Details">
+        {viewing && <PaymentDetail payment={viewing} names={names} />}
+      </Modal>
     </div>
   );
 }
